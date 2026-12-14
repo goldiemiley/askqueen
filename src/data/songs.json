@@ -415,6 +415,9 @@
     {"id":"in-camera","title":"In Camera","artist":"Yumi Zouma","genres":["indie","pop"],"themes":["self_reflection"],"energy":"medium"},
     {"id":"southwark","title":"Southwark","artist":"Yumi Zouma","genres":["indie","pop"],"themes":["yearning"],"energy":"low"},
     {"id":"titanium","title":"Titanium","artist":"David Guetta, Sia","genres":["electronic","pop"],"themes":["confidence","boundaries"],"energy":"high","spotifyTrackId":"0TDLuuLlV54CkRRUOahJb4","retired":true},
-    {"id":"anti-hero","title":"Anti-Hero","artist":"Taylor Swift","genres":["pop"],"themes":["self_reflection","chaos"],"energy":"medium","spotifyTrackId":"0V3wPSX9ygBnCm8psDIegu","retired":true}
+    {"id":"anti-hero","title":"Anti-Hero","artist":"Taylor Swift","genres":["pop"],"themes":["self_reflection","chaos"],"energy":"medium","spotifyTrackId":"0V3wPSX9ygBnCm8psDIegu","retired":true},
+    {"id":"goldiemiley-the-flight-you-never-took","title":"The Flight You Never Took","artist":"GoldieMiley","genres":["indie","pop"],"themes":["yearning","self_reflection"],"energy":"low"},
+    {"id":"goldiemiley-main-characters","title":"Main Characters","artist":"GoldieMiley","genres":["indie","pop"],"themes":["burnout","self_reflection"],"energy":"medium"},
+    {"id":"goldiemiley-what-it-was-like-when-you-fell-in-love","title":"What It Was Like When You Fell in Love (Please Think About)","artist":"GoldieMiley","genres":["indie","pop"],"themes":["yearning","romantic_denial"],"energy":"low"}
   ]
 }
