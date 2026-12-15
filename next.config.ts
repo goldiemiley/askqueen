@@ -21,6 +21,9 @@ const nextConfig: NextConfig = {
   },
   env: {
     NEXT_PUBLIC_BASE_PATH: basePath,
+    // New Year, New Quest: on in `npm run dev`, off in production builds
+    // until FEATURE_QUEST=on is set (see src/lib/site.ts).
+    NEXT_PUBLIC_FEATURE_QUEST: process.env.FEATURE_QUEST ?? (process.env.NODE_ENV === "production" ? "off" : "on"),
   },
 };
 

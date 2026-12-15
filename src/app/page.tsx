@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArcanaCard } from "@/components/ArcanaCard";
 import { CrystalBall } from "@/components/CrystalBall";
 import { OrbGlyph, RingsGlyph, SunMoonGlyph } from "@/components/Glyphs";
-import { features, site } from "@/lib/site";
+import { features, QUEST_YEAR, site } from "@/lib/site";
 
 export default function HomePage() {
   return (
@@ -35,6 +35,31 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* New Year, New Quest promo (hidden until the feature is switched on) */}
+      {features.quest && (
+        <section className="mx-auto max-w-6xl px-5 pt-14 sm:px-8 md:pt-20" aria-labelledby="quest-promo-heading">
+          <div className="on-dark relative overflow-hidden rounded-[2rem] bg-burgundy px-6 py-9 text-cream sm:px-10 sm:py-12 md:grid md:grid-cols-[1.4fr_0.6fr] md:items-center md:gap-10">
+            <span className="pointer-events-none absolute inset-3 rounded-[1.6rem] border border-gold/70" aria-hidden="true" />
+            <div className="relative">
+              <h2 id="quest-promo-heading" className="font-display text-[2.2rem] leading-[1.05] text-cream sm:text-[2.9rem]">
+                New Year, New Quest ✦
+              </h2>
+              <p className="mt-4 max-w-[46ch] text-lede leading-relaxed text-cream/85">
+                {QUEST_YEAR} is approaching. Sabrina has assigned you a side quest. It probably won&rsquo;t be what you
+                expected.
+              </p>
+              <Link href="/quest/" className="btn mt-7 bg-cream text-burgundy shadow-[inset_0_0_0_3px_var(--color-gold)] hover:bg-blush-soft">
+                Reveal my {QUEST_YEAR} quest
+              </Link>
+            </div>
+            <p className="relative mt-8 font-display text-[1.35rem] leading-snug text-gold md:mt-0 md:text-right" aria-hidden="true">
+              &ldquo;Start a podcast about a wonderfully specific topic.&rdquo;
+              <span className="mt-2 block text-[0.95rem] font-sans text-cream/70">One of 500 possible quests</span>
+            </p>
+          </div>
+        </section>
+      )}
 
       {/* The three readings */}
       <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8 md:py-24" aria-labelledby="readings-heading">

@@ -4,7 +4,8 @@
  *
  * Daily cards show the roast with a music-player block for the song.
  * Ask cards show Sabrina's answer, and the question above it only when the
- * user chose to share it. Cards never show a name or birthday.
+ * user chose to share it. Quest cards show the side quest, Sabrina's
+ * reasoning, the sign, category and difficulty. Cards never show a name or birthday.
  * Text is drawn with fillText, so untrusted text can't run as HTML.
  */
 
@@ -37,7 +38,26 @@ export type AskCardContent = {
   site: string;
 };
 
-export type CardContent = DailyCardContent | AskCardContent;
+export type QuestCardContent = {
+  kind: "quest";
+  /** e.g. 2027 */
+  year: number;
+  /** e.g. "Pisces" */
+  sign: string;
+  /** The quest itself. */
+  quest: string;
+  /** Sabrina's reasoning, full version. */
+  why: string;
+  /** Shorter fallback when the full reasoning won't fit (the sign's opening line). */
+  whyShort: string;
+  /** e.g. "Travel" */
+  category: string;
+  /** e.g. "Medium" */
+  difficulty: string;
+  site: string;
+};
+
+export type CardContent = DailyCardContent | AskCardContent | QuestCardContent;
 
 export const CARD_SIZES: Record<CardFormat, { width: number; height: number }> = {
   story: { width: 1080, height: 1920 },
@@ -494,10 +514,107 @@ function drawAsk(ctx: CanvasRenderingContext2D, format: CardFormat, card: AskCar
   footer(ctx, W, H, story, card.site, "Ask Sabrina your own question at");
 }
 
+/** Gold-outlined pills, centred on one row (or two if they don't fit). */
+function pills(ctx: CanvasRenderingContext2D, cx: number, y: number, maxW: number, labels: string[], story: boolean) {
+  const size = story ? 30 : 23;
+  const padX = story ? 26 : 18;
+  const h = story ? 62 : 46;
+  const gap = story ? 16 : 12;
+  ctx.font = sans(size, 600);
+  const widths = labels.map((l) => Math.min(ctx.measureText(l).width + padX * 2, maxW));
+  const rows: number[][] = [[]];
+  let rowW = 0;
+  widths.forEach((w, i) => {
+    if (rows[rows.length - 1].length && rowW + gap + w > maxW) {
+      rows.push([]);
+      rowW = 0;
+    }
+    rows[rows.length - 1].push(i);
+    rowW += (rowW ? gap : 0) + w;
+  });
+  rows.forEach((row, r) => {
+    const total = row.reduce((a, i) => a + widths[i], 0) + gap * (row.length - 1);
+    let x = cx - total / 2;
+    const top = y + r * (h + gap);
+    for (const i of row) {
+      ctx.strokeStyle = C.gold;
+      ctx.lineWidth = 2;
+      roundRect(ctx, x, top, widths[i], h, h / 2);
+      ctx.stroke();
+      ctx.fillStyle = C.cream;
+      ctx.textAlign = "center";
+      const label = fitText(ctx, labels[i], (n) => sans(n, 600), widths[i] - padX * 2, [size, size - 4, size - 8], { maxLines: 1 });
+      drawLines(ctx, label, (n) => sans(n, 600), x + widths[i] / 2, top + h / 2 + label.size * 0.35, "center");
+      x += widths[i] + gap;
+    }
+  });
+  return rows.length * (h + gap) - gap;
+}
+
+function drawQuest(ctx: CanvasRenderingContext2D, format: CardFormat, card: QuestCardContent) {
+  const story = format === "story";
+  const { width: W, height: H } = CARD_SIZES[format];
+  const cx = W / 2;
+  frame(ctx, W, H, story);
+  const headerY = header(ctx, cx, story, "New Year, New Quest");
+  const textW = W - (story ? 250 : 230);
+  const bottom = H - (story ? 230 : 120);
+
+  // Measure everything, then centre the block between header and footer.
+  const kicker = `MY ${card.year} SIDE QUEST`;
+  const kickerSize = story ? 34 : 24;
+  const pillsH = story ? 62 : 46;
+  const top0 = headerY + (story ? 120 : 56);
+  const avail = bottom - top0;
+  const quest = fitText(ctx, card.quest, display, textW, story ? [100, 92, 84, 76, 68, 62, 56, 50] : [60, 56, 50, 45, 40, 36, 32], {
+    maxHeight: avail * (story ? 0.4 : 0.42),
+    lineHeight: 1.12,
+  });
+  const questH = quest.lines.length * quest.lineHeight;
+  const labelGap = story ? 74 : 40;
+  const labelSize = story ? 30 : 22;
+  const fixed = kickerSize + (story ? 44 : 24) + questH + labelGap + labelSize + (story ? 26 : 14) + (story ? 70 : 30) + pillsH;
+  const whyFont = (n: number) => sans(n, 400);
+  const whyRoom = avail - fixed;
+  let why = fitText(ctx, card.why, whyFont, textW, story ? [40, 37, 34, 31, 28] : [27, 25, 23, 21, 19], { maxHeight: whyRoom, lineHeight: 1.36 });
+  if (why.lines.join(" ").length < card.why.length - 2) {
+    why = fitText(ctx, card.whyShort, whyFont, textW, story ? [40, 37, 34, 31, 28] : [27, 25, 23, 21, 19], { maxHeight: whyRoom, lineHeight: 1.36 });
+  }
+  const whyH = why.lines.length * why.lineHeight;
+  let y = top0 + Math.max(0, (avail - fixed - whyH) / 2);
+
+  ctx.fillStyle = C.gold;
+  ctx.textAlign = "center";
+  ctx.font = sans(kickerSize, 600);
+  if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = story ? "6px" : "4px";
+  ctx.fillText(kicker, cx, y + kickerSize);
+  if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0px";
+  y += kickerSize + (story ? 44 : 24);
+
+  ctx.fillStyle = C.cream;
+  const qEnd = drawLines(ctx, quest, display, cx, y + quest.size * 0.92, "center");
+  y = qEnd + quest.size * 0.3 + labelGap;
+
+  ctx.fillStyle = C.gold;
+  sparkle(ctx, cx, y - labelGap / 2, story ? 12 : 9);
+  ctx.fillStyle = C.blush;
+  ctx.font = sans(labelSize, 600);
+  ctx.textAlign = "center";
+  ctx.fillText("Sabrina’s reasoning", cx, y + labelSize * 0.85);
+  y += labelSize + (story ? 26 : 14);
+  ctx.fillStyle = C.creamSoft;
+  const wEnd = drawLines(ctx, why, whyFont, cx, y + why.size * 0.95, "center");
+  y = wEnd + why.size * 0.4 + (story ? 70 : 30);
+
+  pills(ctx, cx, y, textW, [card.sign, card.category, card.difficulty], story);
+  footer(ctx, W, H, story, card.site, "Get your own side quest at");
+}
+
 /** Draws the card. Fonts should already be loaded (see loadCardFonts). */
 export function drawCard(ctx: CanvasRenderingContext2D, format: CardFormat, card: CardContent) {
   ctx.textBaseline = "alphabetic";
   if (card.kind === "daily") drawDaily(ctx, format, card);
+  else if (card.kind === "quest") drawQuest(ctx, format, card);
   else drawAsk(ctx, format, card);
 }
 

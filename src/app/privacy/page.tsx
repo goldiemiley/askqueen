@@ -30,6 +30,14 @@ const points: Array<{ title: string; body: string }> = [
     title: "Your Ask question stays private unless you show it",
     body: "When you share an answer from Ask Queen, your question is left out unless you switch on Show my question. You'll see exactly what will be shared and can edit the question first. A shown question appears on the image and in the link after a # sign, which browsers don't send to our host, so it isn't in any server log. It isn't saved anywhere, but anyone who sees the image or link can read it.",
   },
+  ...(features.quest
+    ? [
+        {
+          title: "New Year, New Quest uses your birthday only to pick a quest",
+          body: "The quest page asks for a day and month (no year) and an optional nickname. Both are used on your device to find your sign and shuffle the quests, then forgotten. A shared quest link contains only the quest, your star sign, the year and the quest style Sabrina mentioned. Never your birthday, nickname or budget.",
+        },
+      ]
+    : []),
   {
     title: "Facebook and Instagram are their own sites",
     body: "Share to Facebook opens Facebook's own share page with the link. Instagram images are made on your device and handed to your phone's share menu or saved to your downloads. Once you post, that site's privacy policy applies.",

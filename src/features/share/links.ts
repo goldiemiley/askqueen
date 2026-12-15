@@ -82,14 +82,6 @@ export function askShareParams(response: AskResponse, category: AskCategory | nu
   return p;
 }
 
-export function shareUrl(
-  origin: string,
-  params: URLSearchParams,
-  basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "",
-): string {
-  return `${origin}${basePath}/share/?${params.toString()}`;
-}
-
 function index(raw: string | null, length: number): number | null {
   if (raw === null || !/^\d{1,3}$/.test(raw)) return null;
   const n = Number(raw);
@@ -155,11 +147,4 @@ export function parseShare(search: string): SharedResult {
   return invalid;
 }
 
-/** WhatsApp's own share link: opens the app (or WhatsApp Web) with the message filled in. */
-export function whatsappShareUrl(message: string): string {
-  return `https://wa.me/?text=${encodeURIComponent(message)}`;
-}
-
-export function facebookShareUrl(url: string): string {
-  return `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
-}
+export { facebookShareUrl, shareUrl, whatsappShareUrl } from "./urls";

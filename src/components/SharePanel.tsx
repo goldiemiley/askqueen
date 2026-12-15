@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { copyToClipboard } from "@/lib/clipboard";
 import {
   renderCardBlob,
@@ -9,9 +9,10 @@ import {
   type CardContent,
   type CardFormat,
   type DailyCardContent,
+  type QuestCardContent,
 } from "@/features/share/card";
 import { askCard } from "@/features/share/content";
-import { facebookShareUrl, shareUrl, whatsappShareUrl } from "@/features/share/links";
+import { facebookShareUrl, shareUrl, whatsappShareUrl } from "@/features/share/urls";
 import {
   checkShareableQuestion,
   questionProblemMessages,
@@ -21,7 +22,7 @@ import {
 import type { Place } from "@/features/ask/places";
 import type { AskResponse } from "@/types/content";
 
-type CardInput = Omit<DailyCardContent, "site"> | Omit<AskCardContent, "site">;
+type CardInput = Omit<DailyCardContent, "site"> | Omit<AskCardContent, "site"> | Omit<QuestCardContent, "site">;
 
 type Props = {
   /** Query parameters of the exact-result link (see features/share/links). */
@@ -42,6 +43,10 @@ type Props = {
   ask?: { response: AskResponse; question: string | null; place?: Place | null };
   /** Shown above the button. */
   intro?: string;
+  /** Label for the button that opens the sheet. */
+  buttonLabel?: string;
+  /** Extra actions shown beside the share button. */
+  children?: ReactNode;
 };
 
 type Rendered = { blob: Blob; file: File; url: string };
@@ -92,7 +97,7 @@ function Icon({ name }: { name: "link" | "download" | "whatsapp" | "facebook" | 
  * navigator.share() straight away. Safari refuses to open the share menu if
  * the tap was followed by slow work.
  */
-export function SharePanel({ params, card, fileStem, shareTitle, text, fullText, songTitle, ask, intro }: Props) {
+export function SharePanel({ params, card, fileStem, shareTitle, text, fullText, songTitle, ask, intro, buttonLabel = "Share my reading", children }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [origin, setOrigin] = useState("");
@@ -260,8 +265,9 @@ export function SharePanel({ params, card, fileStem, shareTitle, text, fullText,
       <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
         <button type="button" className="btn btn-primary" onClick={openSheet} aria-haspopup="dialog">
           <Icon name="share" />
-          Share my reading
+          {buttonLabel}
         </button>
+        {children}
         {intro && <p className="max-w-[40ch] text-sm text-plum/75">{intro}</p>}
       </div>
 

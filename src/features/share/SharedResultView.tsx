@@ -11,10 +11,13 @@ import { formatLongDate } from "@/features/daily/date";
 import { INTENSITY_LABELS } from "@/features/daily/share";
 import { askCard, askShareText, dailyCard, dailyFullText, dailyShareText, type DailyShareData } from "./content";
 import { parseShare, type SharedResult } from "./links";
+import { SharedQuestView } from "@/features/quest/SharedQuestView";
+import { parseQuestShare } from "@/features/quest/share";
+import type { QuestResult } from "@/features/quest/engine";
 import { questionFromHash } from "./question";
 
 export function SharedResultView() {
-  const [shared, setShared] = useState<SharedResult | null>(null);
+  const [shared, setShared] = useState<SharedResult | { kind: "quest"; result: QuestResult } | null>(null);
   const [query, setQuery] = useState("");
   const [hash, setHash] = useState("");
 
@@ -24,7 +27,8 @@ export function SharedResultView() {
     const read = () => {
       setQuery(window.location.search);
       setHash(window.location.hash);
-      setShared(parseShare(window.location.search));
+      const quest = parseQuestShare(window.location.search);
+      setShared(quest === null ? parseShare(window.location.search) : quest === "invalid" ? { kind: "invalid" } : { kind: "quest", result: quest });
     };
     read();
     window.addEventListener("hashchange", read);
@@ -65,6 +69,8 @@ export function SharedResultView() {
   }
 
   const params = new URLSearchParams(query);
+
+  if (shared.kind === "quest") return <SharedQuestView result={shared.result} />;
 
   if (shared.kind === "ask") {
     const { response, category, place } = shared;

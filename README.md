@@ -84,6 +84,29 @@ Share links carry the answer ID and, for destination answers, a key from AskQuee
 free text). The original 48 broad answers are retired but still open old share links. Acceptance tests:
 `tests/ask-relevance.test.ts` (140 questions) and `e2e/ask_checks.py`.
 
+### New Year, New Quest (behind a feature flag)
+
+`/quest/` gives each person a side quest for 2027, chosen from 500 hand-written quests, with Sabrina's reasons.
+
+- **Content:** `src/data/quests/`, one file per category (20 × 25). Each quest is one `q(...)` call: id, quest,
+  "Complete when…" goal, Sabrina's quest-specific reason, then attributes (difficulty, cost, energy, setting,
+  social level, `+sign` boosts, `!safety` tags). `zodiac.ts` has each sign's profile, its category weights and
+  240 opening lines (sign × category). The catalogue is checked when the site builds (`validate.ts`), so a typo
+  or a missing field fails the build.
+- **Never rename or delete a quest ID:** share links use them, and `tests/fixtures/quest-ids.json` will fail.
+  To retire a quest, replace its text but keep the ID.
+- **Selection** (`src/features/quest/engine.ts`): birthday, nickname, style, budget and year seed a weighted,
+  category-balanced shuffle of the eligible quests. The first is the annual quest; rerolls go down the same
+  list with no repeats. Everything runs in the browser; nothing is stored.
+- **Explanation:** the sign's line for the quest's category + the quest's own reason + sometimes a line for the
+  chosen style.
+- **Share links** carry only quest, sign, year and style (`src/features/quest/share.ts`).
+- **Feature flag:** on in `npm run dev`, off in production builds. To launch, add `FEATURE_QUEST: "on"` to the
+  build step's `env` in `.github/workflows/deploy.yml` (or set `quest: true` in `src/lib/site.ts`).
+- **Review tools:** `npx tsx scripts/quest/review.ts` (near-duplicates, repeated phrases) and
+  `npx tsx scripts/quest/examples.ts` (sample results). Browser checks: `e2e/quest_checks.py` against a
+  `FEATURE_QUEST=on npm run build:pages` build.
+
 ### How sharing works
 
 - **One button.** Results show **Share my reading**. It opens a sheet (slides up on phones, a centred
