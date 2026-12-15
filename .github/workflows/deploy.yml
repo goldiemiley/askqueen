@@ -22,6 +22,8 @@ jobs:
       # The site lives at https://OWNER.github.io/REPO/
       PAGES_BASE_PATH: /${{ github.event.repository.name }}
       SITE_URL: https://${{ github.repository_owner }}.github.io
+      # New Year, New Quest is live. Set to "off" to hide it again.
+      FEATURE_QUEST: "on"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
